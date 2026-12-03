@@ -4,7 +4,7 @@
   cover_NN → assets/img/cover_NN.webp(1920×1080) + og_NN.png(1440×756) + src/ 원본
   part_NN  → assets/img/part_NN.webp(1920×1080) — 강의 슬라이드실 파트 머리 그림
 사용: python3 build/tools/gpt_image/apply_covers.py 받은폴더/out/*.webp
-      python3 build/build.py && python3 build/tools/i18n_keep.py && python3 build/tools/kg_keep.py && python3 build/tools/slide_floors.py"""
+      python3 build/build.py && python3 build/tools/i18n_keep.py && python3 build/tools/kg_keep.py && python3 build/tools/slide_floors.py && python3 build/tools/px_keep.py"""
 import os, re, sys
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
