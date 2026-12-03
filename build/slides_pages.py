@@ -34,6 +34,7 @@ DECK = {
   cover='05', floors=('05', '06', '07'),
   data=['retail_sales_2025', 'marketing_funnel_2025'],
   links={},
+  banners={1: 'part_05', 2: 'part_06', 3: 'part_07'},
   gifcap={'ko': {'g_3d.gif': 'RFM 고객 공간 — 3D 산점도를 돌려 본다 (6주)', 'g_anim.gif': '월별 채널 매출 — animation_frame 재생 (6주)', 'g_dash.gif': '채널 버튼으로 바뀌는 2×2 대시보드 (6~7주)'},
           'zh': {'g_3d.gif': 'RFM 客户空间 — 旋转 3D 散点图 (第6周)', 'g_anim.gif': '各月渠道销售额 — animation_frame 播放 (第6周)', 'g_dash.gif': '用渠道按钮切换的 2×2 仪表板 (第6~7周)'}},
   ko=dict(title='5~7층 강의 슬라이드실 — 리테일 패턴 · Plotly · AI Studio 스토리텔링',
@@ -66,6 +67,7 @@ DECK = {
   cover='14', floors=('14',),
   data=['traffic_hourly_2025', 'deliveries_2025', 'hospital_visits_2025', 'health_daily_2025', 'payments_2025', 'cafe_orders_2025', 'deliveries_raw_2025'],
   links={1: 'w11', 2: 'w12', 3: 'w13'},
+  banners={1: 'cover_11', 2: 'cover_12', 3: 'cover_13', 4: 'part_14'},
   gifcap={'ko': {'g_3d.gif': '요일 × 시간 × 통행량 3D 지형 (11주 보너스)', 'g_anim.gif': '하루 24시간 구간별 통행량 재생 (11주 보너스)', 'g_hosp.gif': '진료과 버튼으로 바뀌는 병원 대시보드 (12주)', 'g_dash.gif': '거점 드롭다운으로 바뀌는 배송 대시보드 (14주)'},
           'zh': {'g_3d.gif': '星期 × 小时 × 通行量 3D 地形 (第11周加分)', 'g_anim.gif': '一天 24 小时各路段通行量播放 (第11周加分)', 'g_hosp.gif': '用科室按钮切换的医院仪表板 (第12周)', 'g_dash.gif': '用枢纽下拉菜单切换的配送仪表板 (第14周)'}},
   ko=dict(title='14층 강의 슬라이드실 — 11~14주 이어 묻기 · AI Studio 대시보드 · 데이터 파이프라인',
@@ -105,7 +107,7 @@ LB_CSS = '''.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(21
 #lb{position:fixed;inset:0;background:rgba(10,20,30,.86);z-index:9990;display:none;align-items:center;justify-content:center;padding:16px}#lb.on{display:flex}
 #lb .box{background:#fff;border-radius:12px;max-width:1100px;width:100%;max-height:96vh;overflow:auto;padding:12px}#lb img{width:100%;height:auto;border-radius:6px;border:1px solid #e3e8ee}
 #lb .bar{display:flex;gap:8px;align-items:center;margin:8px 0}#lb .bar b{flex:1;font-size:14px}#lb .nt{font-size:14.5px;line-height:1.7;color:#2a2f3a;background:#f4f7fb;border-radius:8px;padding:10px 12px;white-space:pre-wrap}
-.floorlink{display:inline-block;margin:4px 8px 0 0;font-size:14px}'''
+.floorlink{display:inline-block;margin:4px 8px 0 0;font-size:14px}.pban{margin:10px 0 14px}.pban img{display:block;width:min(100%,760px);height:auto;border-radius:12px;border:1px solid #e3e8ee}'''
 
 LB_JS = '''(function(){var D=window.SLIDES,lb=document.getElementById('lb'),im=lb.querySelector('img'),nt=lb.querySelector('.nt'),hd=lb.querySelector('.bar b'),i=0;
 function show(k){i=(k+D.n)%D.n;im.src=D.dir+'s'+String(i+1).padStart(2,'0')+'.webp';hd.textContent=(i+1)+' / '+D.n+' · '+(D.t[i]||'');nt.textContent=D.notes[i]||'';lb.classList.add('on');}
@@ -154,7 +156,9 @@ def slides_page(key, lang, M, explainers):
         fl = ''
         if j in D['links'] and D['links'][j] in explainers:
             fl = '<a class="floorlink" href="%s">→ %s: %s</a>' % (explainers[D['links'][j]].replace('.html', suf + '.html'), t['explainer'], E(ttl.split('—')[0].strip()))
-        parts.append('<section class="level" id="part%d"><div class="wrap"><h2>%s</h2><p>%s</p>%s%s</div></section>' % (j, E(ttl), E(desc), fl, grid(st, cnt)))
+        bn = D.get('banners', {}).get(j)
+        ban = ('<figure class="pban"><img src="../assets/img/%s.webp" width="1920" height="1080" loading="lazy" alt="%s"></figure>' % (bn, E(ttl))) if bn and os.path.exists(os.path.join(ROOT, 'assets', 'img', bn + '.webp')) else ''
+        parts.append('<section class="level" id="part%d"><div class="wrap"><h2>%s</h2>%s<p>%s</p>%s%s</div></section>' % (j, E(ttl), ban, E(desc), fl, grid(st, cnt)))
     gifs = '<section class="level" id="moving"><div class="wrap"><h2>%s</h2><p>%s</p><div class="gifs">%s</div></div></section>' % (
         t['moving'], t['anim_note'], ''.join('<figure><img src="%sgif/%s/%s" loading="lazy" alt="%s"><figcaption>%s</figcaption></figure>' % (base, lang, g, E(D['gifcap'][lang].get(g, g)), E(D['gifcap'][lang].get(g, g))) for g in m['gifs']))
     how = '<section class="level" id="how"><div class="wrap"><h2>%s</h2><div class="steps">%s</div></div></section>' % (
