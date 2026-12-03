@@ -336,3 +336,6 @@ input[type=range]{width:min(100%,280px);accent-color:var(--gfp)}
 .insight:empty{display:none}
 .panel .kpis b{font-size:20px}
 .prompt{overflow-wrap:anywhere}.grid2>*{min-width:0}
+
+.bld .fl.slides>.room .win{background:#bfe6ea;box-shadow:inset 0 -6px 0 #0b7a86}
+.bld .fl.slides>.room .pill{background:#e6f4f3;color:#0b7a86;border-color:#0b7a86}

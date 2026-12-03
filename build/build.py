@@ -439,6 +439,10 @@ def index_html(pages, slots, IDX):
                 ''.join(face(w, m, 28) for w, m in P.get('toc_faces', [('doc', 'front'), ('asst', 'smile')]))))
         else:
             s = slots.get(k, ('작성 중', '이 층은 지금 쓰고 있습니다.', '작성 중'))
+            if len(s) > 3:
+                rows.append('<div class="fl slides"><div class="no">%d층</div><a class="room" href="%s"><span class="win" aria-hidden="true"></span><span class="t"><b>%02d주차 · %s</b><small>%s</small></span><span class="pill">%s</span></a></div>' % (
+                    n, s[3], n, E(s[0]), E(s[1]), s[2]))
+                continue
             rows.append('<div class="fl off slot"><div class="no">%d층</div><div class="room"><span class="win" aria-hidden="true"></span><span class="t"><b>%02d주차 · %s</b><small>%s</small></span><span class="pill">%s</span></div></div>' % (
                 n, n, E(s[0]), E(s[1]), s[2]))
     bld = ('<div class="bld" role="list" aria-label="디자인 연구실 건물 층별 안내"><div class="roof"><span>옥상 · 마지막 장</span><a href="practice/index.html">실전 연습장 — 카페·결제·건강검진·물류센터를 직접 운영해 보기 →</a></div>%s<div class="ground" aria-hidden="true"></div></div>') % ''.join(rows)
@@ -487,6 +491,11 @@ def main():
     IDX = {}
     exec(open(os.path.join(HERE, 'pages', 'index.py'), encoding='utf-8').read(), {'face': face, 'say': say, 'E': E, 'IDX': IDX})
     open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(index_html(pages, g['SLOTS'], IDX))
+    # 강의 슬라이드실 (5~7주 · 11~14주 통합 덱)
+    _sg = {'say': say, 'face': face, 'cover': cover, 'simple_page': simple_page, 'E': E, 'ROOT': ROOT, 'SITE': SITE, 'SERIES': SERIES, 'json': json, 'os': os, 're': re}
+    exec(open(os.path.join(HERE, 'slides_pages.py'), encoding='utf-8').read(), _sg)
+    for _f in _sg['build_slides']({'w' + P['num']: fn for P, fn in pages}):
+        report.append('SL ' + _f)
     # 실전 연습장
     PR = {}
     exec(open(os.path.join(HERE, 'practice.py'), encoding='utf-8').read(), {'face': face, 'say': say, 'E': E, 'PR': PR, 'json': json})
@@ -506,7 +515,7 @@ def main():
               open(os.path.join(ROOT, 'cover_manifest.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     # 표지: 원래 픽셀 격자 그대로 저장한 그림을 정수배로만 키워 보이게 한다 (자르지 않음)
     _cf = importlib.util.spec_from_file_location('cover_fit', os.path.join(HERE, 'tools', 'cover_fit.py')); CF = importlib.util.module_from_spec(_cf); _cf.loader.exec_module(CF)
-    for _p in [os.path.join(ROOT, 'weeks', fn) for P, fn in pages] + [os.path.join(ROOT, 'index.html'), os.path.join(ROOT, 'practice', 'index.html')]:
+    for _p in [os.path.join(ROOT, 'weeks', fn) for P, fn in pages] + [os.path.join(ROOT, 'index.html'), os.path.join(ROOT, 'practice', 'index.html')] + glob.glob(os.path.join(ROOT, 'weeks', 'w*_slides*.html')):
         CF.patch(_p)
     print('\n'.join(report))
 
